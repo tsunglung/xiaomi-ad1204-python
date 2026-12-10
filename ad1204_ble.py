@@ -87,8 +87,22 @@ LABELS_C2C615U = {
     1: {1: "manufacturer", 2: "model", 3: "device-id", 4: "fw-version", 5: "serial-number"},
     2: {
         1: "screen-onoff",
-        2: "screen-interval {0:off,2:2s,5:5s,8:8s,10:10s}",
-        3: "brightness [0..100]"
+        2: "brightness [0..100]",
+        3: "screen-interval {0:off,2:2s,5:5s,8:8s,10:10s}",
+        4: "fast-charge",
+        11: "reset-device",
+        14: "screen-lock-index",
+        15: "notify-is-laptop"
+    },
+    3: {
+        6: "a-safe-charging",
+        7: "c1-ufcs-charge",
+        8: "c1-scp-charge"
+    },
+    4: {
+        6: "a-safe-charging",
+        7: "c2-ufcs-charge",
+        8: "c2-scp-charge"
     }
 }
 ENUMS = {  # (siid, piid) -> {value: label}
@@ -535,8 +549,8 @@ class Charger:
                     self.pretty(pkt)
             # dump everything readable
             print("[*] reading all properties ...")
-            if self.model == "c2c615":
-                all_props = [(s, p) for s, pis in LABELS_C2C615.items() for p in pis]
+            if self.model == "c2c615u":
+                all_props = [(s, p) for s, pis in LABELS_C2C615U.items() for p in pis]
             else:
                 all_props = [(s, p) for s, pis in LABELS.items() for p in pis]
             mtu_batch = max(1, (self.client.mtu_size - 9 - 2) // 3)
@@ -553,7 +567,7 @@ class Charger:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="CUKTECH/AD1204/C2C615 charger BLE client (mible v2 + spec-v2)")
+    ap = argparse.ArgumentParser(description="CUKTECH/AD1204/C2C615U charger BLE client (mible v2 + spec-v2)")
     ap.add_argument("--token", required=True, help="12-byte login token hex (from token extractor)")
     ap.add_argument("--address", help="MAC (Linux/Win) or peripheral UUID (macOS)")
     ap.add_argument("--name", default=None, help="scan name filter (default: any 0xFE95 device)")
